@@ -2,6 +2,12 @@
  "note": "Built in this order. Each idea is a browser tool for small businesses in Malaysia. The owner can reorder or add ideas.",
  "ideas": [
   {
+   "slug": "foreign-worker-epf",
+   "skill": "Payroll check (JavaScript, runs in the browser)",
+   "idea": "Paste or upload the monthly wage list. The tool works out the 2% EPF for each foreign worker on a work pass, flags missing details, and shows the total to pay and the due date.",
+   "chosen": "2026-12-08"
+  },
+  {
    "slug": "einvoice-monthly-check",
    "skill": "Excel and spreadsheets",
    "idea": "Upload a sales list. The tool splits it into sales that can go into one monthly consolidated e-invoice and sales above RM10,000 that need their own e-invoice, with totals for each.",
