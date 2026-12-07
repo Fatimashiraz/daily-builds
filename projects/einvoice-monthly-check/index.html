@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-invoice Monthly Check</title>
+<style>
+:root{--bg:#f4efe3;--paper:#fffdf6;--ink:#1d2a24;--mute:#5d6a62;--line:#cfc7b2;--acc:#0b5d4b;--acc-ink:#fff;--own:#a3361f;--warn:#7a5200;--warnbg:#fbefc9;--errbg:#f9dcd5;}
+@media (prefers-color-scheme:dark){:root{--bg:#141a17;--paper:#1c2420;--ink:#e9efe9;--mute:#9fb0a6;--line:#3a463f;--acc:#5fcfae;--acc-ink:#07271e;--own:#ff9a82;--warn:#f1cf7a;--warnbg:#3a3014;--errbg:#47231b;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.7rem;margin:.6rem 0 .2rem;letter-spacing:-.01em}
+h2{font-size:1.1rem;margin:0 0 .6rem;font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em}
+.lead{color:var(--mute);margin:0 0 1rem}
+.sheet{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--acc);padding:16px;margin:0 0 16px}
+label{display:block;font-weight:bold;margin:.6rem 0 .2rem}
+textarea,input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:8px;border-radius:2px}
+textarea{min-height:140px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-weight:bold;padding:10px 16px;border:2px solid var(--acc);background:var(--acc);color:var(--acc-ink);cursor:pointer;border-radius:2px}
+button.alt{background:transparent;color:var(--acc)}
+:focus-visible{outline:3px solid var(--own);outline-offset:2px}
+.hint{color:var(--mute);font-size:.88rem;margin:.3rem 0 0}
+.note{background:var(--warnbg);color:var(--warn);padding:8px 10px;margin:0 0 12px;font-size:.9rem}
+.err{background:var(--errbg);color:var(--ink);padding:10px;border-left:4px solid var(--own);margin:8px 0}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 12px}
+@media (max-width:520px){.totals{grid-template-columns:1fr}}
+.tot{border:1px solid var(--line);padding:12px}
+.tot.own{border-color:var(--own)}
+.tot .n{font:bold 1.5rem ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.tot .c{color:var(--mute)}
+.tot h3{margin:0 0 4px;font-size:1rem}
+.due{font-weight:bold;margin:0 0 12px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+.tag{color:var(--own);font-weight:bold}
+ul.p{margin:0;padding-left:1.1rem}
+footer{color:var(--mute);font-size:.85rem;padding:0 0 24px}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<main>
+<h1>E-invoice Monthly Check</h1>
+<p class="lead">Put in a month of sales. See which sales can go into one consolidated e-invoice and which need their own, with the totals.</p>
+
+<section class="sheet" aria-labelledby="in">
+<h2 id="in">1. Your sales list</h2>
+<p class="note">Check the current LHDN rules yourself. This tool only adds up your list. It is not tax advice.</p>
+<label for="file">Upload a CSV file</label>
+<input id="file" type="file" accept=".csv,text/csv,text/plain">
+<label for="text">Or paste the list here (first row is the header)</label>
+<textarea id="text" spellcheck="false" placeholder="date,ref,amount,buyer asked&#10;2026-11-01,R001,45.90,"></textarea>
+<p class="hint">Needed columns: <b>date</b> and <b>amount</b>. Optional: <b>ref</b> (receipt or order no, used to find duplicates) and <b>buyer asked</b> (yes if the customer asked for an e-invoice). Dates: 2026-11-30 or 30/11/2026.</p>
+<div class="row">
+ <div><label for="thr">Own e-invoice if a sale is above (RM)</label><input id="thr" inputmode="decimal" value="10000.00"></div>
+ <div><label for="days">Days after month end to issue</label><input id="days" inputmode="numeric" value="7"></div>
+</div>
+<div class="btns">
+ <button id="go" type="button">Check the sales</button>
+ <button id="demo" type="button" class="alt" data-demo>Load demo data</button>
+</div>
+</section>
+
+<section class="sheet" id="out" aria-live="polite" hidden>
+<h2>2. Result</h2>
+<div id="msg"></div>
+<div id="res" hidden>
+ <label for="month">Month</label>
+ <select id="month"></select>
+ <div id="detail"></div>
+</div>
+</section>
+
+<footer>Everything runs in your browser. Your list is not sent anywhere. Demo data is made up: no real shops, people or receipts.</footer>
+</main>
+<script src="logic.js"></script>
+<script>
+(function(){
+'use strict';
+var L=window.EInvoiceLogic, $=function(i){return document.getElementById(i)};
+var state=null;
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+var DEMO='date,ref,amount,buyer asked\n'+
+'2026-11-01,KD-1001,45.90,\n2026-11-02,KD-1002,128.00,\n2026-11-02,KD-1003,"2,350.00",\n'+
+'2026-11-05,KD-1004,89.50,yes\n2026-11-08,KD-1005,10000.00,\n2026-11-12,KD-1006,12800.00,\n'+
+'2026-11-15,KD-1007,310.40,\n2026-11-15,KD-1007,310.40,\n2026-11-20,KD-1008,67.00,\n'+
+'2026-11-31,KD-1009,55.00,\n2026-11-25,KD-1010,abc,\n2026-11-28,KD-1011,1450.00,\n'+
+'2026-12-01,KD-1012,230.00,\n2026-12-03,KD-1013,15500.00,';
+
+function thresholdSen(){var v=L.parseAmountToSen($('thr').value);return v}
+
+function run(){
+  var out=$('out'); out.hidden=false; $('res').hidden=true;
+  var t=thresholdSen();
+  if(t==null){$('msg').innerHTML='<div class="err">The limit must be an amount above zero, like 10000.00.</div>';return}
+  var d=Number($('days').value);
+  if(!/^\d+$/.test($('days').value.trim())||d>60){$('msg').innerHTML='<div class="err">Days after month end must be a whole number from 0 to 60.</div>';return}
+  var r=L.classify($('text').value,{thresholdSen:t});
+  if(r.error){$('msg').innerHTML='<div class="err">'+esc(r.error)+'</div>';return}
+  state={r:r,t:t,d:d};
+  var ms=L.months(r.sales);
+  if(!ms.length){$('msg').innerHTML='<div class="err">No usable sales rows were found.</div>'+problems(r.problems);return}
+  $('msg').innerHTML=problems(r.problems);
+  $('month').innerHTML=ms.map(function(m){return '<option value="'+m+'">'+esc(L.formatMonth(m))+'</option>'}).join('');
+  var best=ms[0],bc=-1;ms.forEach(function(m){var c=L.summarise(r.sales,m).total.count;if(c>bc){bc=c;best=m}});$('month').value=best;
+  $('res').hidden=false; show();
+}
+function problems(p){
+  if(!p.length)return '';
+  return '<div class="err"><b>'+p.length+' row'+(p.length===1?'':'s')+' left out:</b><ul class="p">'+p.map(function(x){return '<li>Line '+x.line+(x.ref?' ('+esc(x.ref)+')':'')+': '+esc(x.text)+'</li>'}).join('')+'</ul></div>';
+}
+function show(){
+  var m=$('month').value, s=L.summarise(state.r.sales,m);
+  var h='<div class="totals">'+
+   '<div class="tot"><h3>One consolidated e-invoice</h3><div class="n">'+L.formatRM(s.consolidated.sen)+'</div><div class="c">'+s.consolidated.count+' sale'+(s.consolidated.count===1?'':'s')+'</div></div>'+
+   '<div class="tot own"><h3>Own e-invoice each</h3><div class="n">'+L.formatRM(s.own.sen)+'</div><div class="c">'+s.own.count+' sale'+(s.own.count===1?'':'s')+'</div></div></div>'+
+   '<p>All sales in '+esc(L.formatMonth(m))+': <b>'+L.formatRM(s.total.sen)+'</b> ('+s.total.count+' sales).</p>'+
+   '<p class="due">Consolidated e-invoice for '+esc(L.formatMonth(m))+': issue by '+esc(L.formatDate(L.deadline(m,state.d)))+' ('+state.d+' days after month end, as you set).</p>';
+  if(s.ownList.length){
+    h+='<h2>Sales that need their own e-invoice</h2><div class="tablewrap"><table><thead><tr><th>Line</th><th>Date</th><th>Ref</th><th class="num">Amount</th><th>Why</th></tr></thead><tbody>'+
+    s.ownList.map(function(x){return '<tr><td>'+x.line+'</td><td>'+esc(L.formatDate(x.date))+'</td><td>'+esc(x.ref||'-')+'</td><td class="num">'+L.formatRM(x.sen)+'</td><td class="tag">'+esc(x.reason)+'</td></tr>'}).join('')+'</tbody></table></div>';
+  } else h+='<p>No sale in this month needs its own e-invoice.</p>';
+  $('detail').innerHTML=h;
+}
+$('go').addEventListener('click',run);
+$('month').addEventListener('change',show);
+$('demo').addEventListener('click',function(){$('text').value=DEMO;run()});
+$('file').addEventListener('change',function(e){
+  var f=e.target.files[0]; if(!f)return;
+  if(f.size>2000000){$('out').hidden=false;$('res').hidden=true;$('msg').innerHTML='<div class="err">That file is over 2 MB. Please use a smaller file.</div>';return}
+  var fr=new FileReader();
+  fr.onload=function(){$('text').value=String(fr.result);run()};
+  fr.onerror=function(){$('out').hidden=false;$('msg').innerHTML='<div class="err">The file could not be read.</div>'};
+  fr.readAsText(f);
+});
+})();
+</script>
+</body>
+</html>
