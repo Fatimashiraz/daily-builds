@@ -1,71 +1,17 @@
 {
  "note": "Built in this order. Each idea is a browser tool for small businesses in Malaysia. The owner can reorder or add ideas.",
  "ideas": [
-  {
-   "slug": "test-option-two",
-   "skill": "Testing",
-   "idea": "Checks that the options email works.",
-   "chosen": "2026-12-01"
-  },
-  {
-   "slug": "shopee-fee-profit",
-   "skill": "E-commerce",
-   "idea": "Marketplace profit checker: for each order from a Shopee or Lazada export, the real profit after the fees you enter, shipping, vouchers and returns, with the orders that lose money"
-  },
-  {
-   "slug": "clinic-no-show",
-   "skill": "Data analysis",
-   "idea": "Clinic no-show tracker: upload an appointment list and see the no-show rate by day, hour and doctor, plus a polite reminder text for tomorrow's patients"
-  },
-  {
-   "slug": "staff-roster-hours",
-   "skill": "Excel and spreadsheets",
-   "idea": "Staff roster checker: a weekly roster CSV becomes hours per person, overtime, rest days and clashes, with every rule shown"
-  },
-  {
-   "slug": "cash-count-close",
-   "skill": "Excel and spreadsheets",
-   "idea": "End-of-day cash count: count notes and coins, compare with the POS total and list the difference, for a kedai or cafe"
-  },
-  {
-   "slug": "delivery-late-report",
-   "skill": "Data analysis",
-   "idea": "Late delivery report: upload a courier export and see late parcels by courier, area and day, with the worst cases first"
-  },
-  {
-   "slug": "rent-due-tracker",
-   "skill": "Dashboards",
-   "idea": "Rent and tenancy tracker for small landlords and agents: rent due, late payments, deposits and tenancies ending in the next 60 days"
-  },
-  {
-   "slug": "quote-builder",
-   "skill": "Workflow automation",
-   "idea": "Quote builder for small service businesses: items, quantities, discount and SST where it applies, with a print-ready quote"
-  },
-  {
-   "slug": "menu-food-cost",
-   "skill": "Data analysis",
-   "idea": "Menu food cost calculator for restaurants: cost per dish from ingredient prices, food cost percentage and the dishes that earn too little"
-  },
-  {
-   "slug": "sheet-cleaner",
-   "skill": "Data cleaning",
-   "idea": "Spreadsheet cleaner: fix Malaysian phone numbers, dates, extra spaces and duplicates in a CSV, with a log of every change"
-  },
-  {
-   "slug": "bank-match",
-   "skill": "Excel and spreadsheets",
-   "idea": "Payment matcher: match a bank statement CSV with a list of invoices and show paid, part-paid, unpaid and unknown payments"
-  },
-  {
-   "slug": "machine-downtime",
-   "skill": "Dashboards",
-   "idea": "Machine downtime log for small factories: downtime per machine and reason, the share of planned time lost, and the top 3 causes"
-  },
-  {
-   "slug": "automation-hours-saved",
-   "skill": "Workflow automation",
-   "idea": "Automation hours calculator: how many hours a month a repeated task takes now, and what changes if part of it is automated, with every input visible"
-  }
+  {"slug": "shopee-fee-profit", "skill": "E-commerce", "idea": "Marketplace profit checker: for each order from a Shopee or Lazada export, the real profit after the fees you enter, shipping, vouchers and returns, with the orders that lose money"},
+  {"slug": "clinic-no-show", "skill": "Data analysis", "idea": "Clinic no-show tracker: upload an appointment list and see the no-show rate by day, hour and doctor, plus a polite reminder text for tomorrow's patients"},
+  {"slug": "staff-roster-hours", "skill": "Excel and spreadsheets", "idea": "Staff roster checker: a weekly roster CSV becomes hours per person, overtime, rest days and clashes, with every rule shown"},
+  {"slug": "cash-count-close", "skill": "Excel and spreadsheets", "idea": "End-of-day cash count: count notes and coins, compare with the POS total and list the difference, for a kedai or cafe"},
+  {"slug": "delivery-late-report", "skill": "Data analysis", "idea": "Late delivery report: upload a courier export and see late parcels by courier, area and day, with the worst cases first"},
+  {"slug": "rent-due-tracker", "skill": "Dashboards", "idea": "Rent and tenancy tracker for small landlords and agents: rent due, late payments, deposits and tenancies ending in the next 60 days"},
+  {"slug": "quote-builder", "skill": "Workflow automation", "idea": "Quote builder for small service businesses: items, quantities, discount and SST where it applies, with a print-ready quote"},
+  {"slug": "menu-food-cost", "skill": "Data analysis", "idea": "Menu food cost calculator for restaurants: cost per dish from ingredient prices, food cost percentage and the dishes that earn too little"},
+  {"slug": "sheet-cleaner", "skill": "Data cleaning", "idea": "Spreadsheet cleaner: fix Malaysian phone numbers, dates, extra spaces and duplicates in a CSV, with a log of every change"},
+  {"slug": "bank-match", "skill": "Excel and spreadsheets", "idea": "Payment matcher: match a bank statement CSV with a list of invoices and show paid, part-paid, unpaid and unknown payments"},
+  {"slug": "machine-downtime", "skill": "Dashboards", "idea": "Machine downtime log for small factories: downtime per machine and reason, the share of planned time lost, and the top 3 causes"},
+  {"slug": "automation-hours-saved", "skill": "Workflow automation", "idea": "Automation hours calculator: how many hours a month a repeated task takes now, and what changes if part of it is automated, with every input visible"}
  ]
 }
