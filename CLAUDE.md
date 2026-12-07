@@ -9,7 +9,7 @@ The owner is Fatima Shiraz, a student in Kuala Lumpur who builds automation tool
 2. If an open pull request failed its checks (a github-actions comment starting "Not ready yet"), fix that branch and stop.
 3. If two or more pull requests are waiting for approval, build nothing today and say so.
 4. Otherwise, if an idea in `data/ideas.json` has a `"chosen"` date (the owner picked it by email) and its slug has no folder in `projects/` on main and no open pull request, build the first such idea on a new branch `claude/<slug>` from main, and stop.
-5. Otherwise send options (see below), but not if any issue with the label `options` (`https://api.github.com/repos/Fatimashiraz/daily-builds/issues?labels=options&state=all`) is still open or was created less than 2 days ago, and not if a `claude/options-*` branch from the last 2 days exists. Then do nothing and say why.
+5. Otherwise send options (see below), but only if no issue with the label `options` (`https://api.github.com/repos/Fatimashiraz/daily-builds/issues?labels=options&state=open`) is open, no chosen idea is still unbuilt, no project pull request is open, and no `claude/options-*` branch was pushed in the last 3 hours. Otherwise do nothing and say why. (The owner wants a new set of options as soon as the last chosen project is live, with no 2-day wait.)
 
 ## Options: three ideas for the owner to choose from
 - Search the web for what small businesses in Malaysia are dealing with now (for example new rules or deadlines, e-invoicing, SST changes, marketplace fee changes, rising costs, staff rules, seasonal peaks). Read news, government and marketplace pages and search results only. Do not scrape, log in, or collect personal data.
@@ -32,6 +32,7 @@ The owner is Fatima Shiraz, a student in Kuala Lumpur who builds automation tool
 - Demo data is fictional and says so on the page. Never use real people, real companies, real phone numbers or real addresses.
 
 ## Quality
+- A project goes live automatically as soon as its checks pass: nobody reviews it first. So every rate, threshold, rounding rule or deadline the tool uses must come from an official source (a government or agency page such as hasil.gov.my, kwsp.gov.my, perkeso.gov.my, customs.gov.my). Put the link in the README under "How the numbers are worked out", and test the official worked example if the source gives one. If you cannot find an official source, let the user type the value instead of building it in.
 - Solve one real problem for a small business well. Fewer features, all working.
 - In any AI feature the AI only reads and writes text. Code does the maths and the checks. Prefer no AI at all.
 - Own visual direction for each project; no purple gradients, no generic card grids. Works at 390px width with no sideways scrolling, in light and dark mode, and by keyboard.

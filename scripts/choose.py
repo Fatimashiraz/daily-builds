@@ -46,4 +46,4 @@ payload = json.dumps({"message": f"Owner chose: {pick['slug']}", "content": new,
 gh("api", "-X", "PUT", f"repos/{REPO}/contents/data/ideas.json", "--input", "-", stdin=payload)
 subprocess.run(["gh", "api", "-X", "DELETE", f"repos/{REPO}/git/refs/heads/{branch}"], capture_output=True)
 gh("issue", "close", NUM, "-R", REPO, "--comment",
-   f"Got it: **{pick['title']}**. The next build run will make it and email you a preview to approve. Nothing goes live before you approve.")
+   f"Got it: **{pick['title']}**. The next build run (within about an hour) will make it. Once its checks pass it goes live on GitHub by itself, and you get an email with the link.")

@@ -48,13 +48,13 @@ if found:
     num = str(found[0]["number"])
 else:
     num = run("gh", "pr", "create", "-R", REPO, "--head", BRANCH, "--base", "main", "--title", f"New project: {title}",
-              "--body", f"{plain(res['tagline'])}\n\nOpened automatically. Nothing goes live until the owner approves.").rsplit("/", 1)[1]
+              "--body", f"{plain(res['tagline'])}\n\nOpened automatically. It goes live by itself once the checks pass.").rsplit("/", 1)[1]
 ok = not res["errors"]
 body = [f"@{OWNER} **{title}**: {plain(res['tagline'])}", ""]
 if ok:
     body += ["✅ Browser checks passed (desktop and phone, no errors).", "",
-             "**Reply to this email with one word:**", "- `approve` to make it live", "- `reject` to close it",
-             "- or write what to change, and the next daily build will do it", "", f"<!-- preview-ok sha={SHA} -->"]
+             "It goes live on GitHub automatically in a few minutes. You get one more email with the link and a LinkedIn post draft.",
+             "", f"<!-- preview-ok sha={SHA} -->"]
 else:
     body += ["❌ **Not ready yet.** The checks found problems, so it cannot be approved:", *[f"- {plain(e)}" for e in res["errors"][:10]]]
 body += ["", *[f"**{k.title()}**\n\n<img src=\"{v}\" width=\"{560 if k == 'desktop' else 260}\" alt=\"{k} screenshot\">\n" for k, v in sorted(links.items())],

@@ -36,3 +36,20 @@ jobs:
           OWNER: ${{ github.repository_owner }}
           BRANCH: ${{ github.ref_name }}
           SHA: ${{ github.sha }}
+  publish:
+    # the owner chose automatic publishing: once the checks pass and the preview is posted, it goes live
+    needs: announce
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: write, pull-requests: write, issues: write, actions: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - run: python scripts/approve.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          BRANCH: ${{ github.ref_name }}
+          AUTO: "1"
+          COMMENT: approve
