@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 import time
+import urllib.parse
 import urllib.request
 
 REPO, OWNER, NUM = (os.environ[k] for k in ("REPO", "OWNER", "NUM"))
@@ -17,6 +18,20 @@ def gh(*a):
 
 def say(text):
     gh("pr", "comment", NUM, "-R", REPO, "--body", f"@{OWNER} {text}")
+
+
+def linkedin_draft(slug, url):
+    """A post draft and a link that opens LinkedIn with the text filled in. The owner still presses Post."""
+    try:
+        p = json.loads(gh("api", "-H", "Accept: application/vnd.github.raw", f"repos/{REPO}/contents/projects/{slug}/project.json?ref=main"))
+        title, tagline = re.sub(r"[\r\n]", " ", p["title"]).strip(), re.sub(r"[\r\n]", " ", p["tagline"]).strip()
+    except Exception:
+        return ""
+    text = (f"New small tool: {title}\n\n{tagline}\n\nIt runs in the browser, nothing is uploaded, and the demo uses fictional data. "
+            f"Try it: {url}\n\n#Automation #SmallBusiness #Malaysia")
+    share = "https://www.linkedin.com/feed/?shareActive=true&text=" + urllib.parse.quote(text)
+    return ("**LinkedIn post draft** (nothing is posted for you):\n\n```\n" + text + "\n```\n\n"
+            f"To post it: open this link on your phone or laptop, check the text, then press Post on LinkedIn: {share}")
 
 
 pr = json.loads(gh("pr", "view", NUM, "-R", REPO, "--json", "headRefOid,state,files,headRefName,isCrossRepository"))
@@ -41,7 +56,7 @@ if first in {"approve", "approved", "haan", "han", "yes", "publish", "live karo"
             time.sleep(10)
             try:
                 if urllib.request.urlopen(url, timeout=15).status == 200:
-                    say(f"🎉 Live now: {url}\n\nCode: https://github.com/{REPO}/tree/main/projects/{slug}")
+                    say(f"🎉 Live now: {url}\n\nCode: https://github.com/{REPO}/tree/main/projects/{slug}\n\n{linkedin_draft(slug, url)}")
                     break
             except Exception:
                 pass

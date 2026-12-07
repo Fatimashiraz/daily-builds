@@ -1,0 +1,22 @@
+name: Options email
+on:
+  push:
+    branches: ["claude/options-**"]
+permissions:
+  contents: read
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: read, issues: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      # the script itself always comes from main, only the options file comes from the branch
+      - run: git fetch -q origin main && git checkout origin/main -- scripts
+      - run: python scripts/options.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          BRANCH: ${{ github.ref_name }}

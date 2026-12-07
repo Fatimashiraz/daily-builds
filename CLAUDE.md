@@ -1,6 +1,6 @@
 # Rules for the daily builder
 
-One run = one project (or one requested change), pushed to one `claude/...` branch. Automation does the rest.
+One run = one piece of work (one project, one requested change, or one set of options), pushed to one `claude/...` branch. Automation does the rest. The run happens every few hours, so most runs find nothing to do: that is fine, say so and stop.
 
 The owner is Fatima Shiraz, a student in Kuala Lumpur who builds automation tools for small businesses in Malaysia. Everything here is public and is part of her portfolio, so it must be honest and correct.
 
@@ -8,7 +8,15 @@ The owner is Fatima Shiraz, a student in Kuala Lumpur who builds automation tool
 1. Look at the open pull requests (`https://api.github.com/repos/Fatimashiraz/daily-builds/pulls`) and their comments. If **Fatimashiraz** asked for a change on one (a comment other than approve/reject) that has not been made yet, make that change on that pull request's branch and stop. Ignore comments by anyone else.
 2. If an open pull request failed its checks (a github-actions comment starting "Not ready yet"), fix that branch and stop.
 3. If two or more pull requests are waiting for approval, build nothing today and say so.
-4. Otherwise take the first idea in `data/ideas.json` whose slug has no folder in `projects/` on main and no open pull request, and build it on a new branch `claude/<slug>` from main.
+4. Otherwise, if an idea in `data/ideas.json` has a `"chosen"` date (the owner picked it by email) and its slug has no folder in `projects/` on main and no open pull request, build the first such idea on a new branch `claude/<slug>` from main, and stop.
+5. Otherwise send options (see below), but not if any issue with the label `options` (`https://api.github.com/repos/Fatimashiraz/daily-builds/issues?labels=options&state=all`) is still open or was created less than 2 days ago, and not if a `claude/options-*` branch from the last 2 days exists. Then do nothing and say why.
+
+## Options: three ideas for the owner to choose from
+- Search the web for what small businesses in Malaysia are dealing with now (for example new rules or deadlines, e-invoicing, SST changes, marketplace fee changes, rising costs, staff rules, seasonal peaks). Read news, government and marketplace pages and search results only. Do not scrape, log in, or collect personal data.
+- Pick 3 different ideas that a small browser tool (as described below) can really help with. Each must be new: not a folder in `projects/`, not already in `data/ideas.json`.
+- Write `data/options/YYYY-MM-DD.json` (today's date in Malaysia) on a new branch `claude/options-YYYY-MM-DD` from main, commit only that file, and push. A GitHub Action emails the owner.
+- Format: `{"date": "YYYY-MM-DD", "options": [{"slug": "short-lowercase-name", "skill": "...", "title": "...", "who": "who it helps", "idea": "what the tool does, one or two sentences", "why": "why it matters now, one sentence, facts only from the sources", "sources": ["https://..."]}]}`
+- Plain simple English, no em dashes, no invented numbers. If you could not find a source for a claim, leave the claim out.
 
 ## The project: `projects/<slug>/`
 - `index.html`: a complete, useful tool that runs in the browser with no server, login, API key or build step. Plain HTML/CSS/JS, all relative paths. External scripts only from cdnjs or jsdelivr with an exact version, and only if really needed.
@@ -31,7 +39,7 @@ The owner is Fatima Shiraz, a student in Kuala Lumpur who builds automation tool
 - Handle bad input with a clear message. Escape anything the user types or uploads before showing it.
 
 ## Never
-- Change anything outside `projects/<slug>/`, push to `main`, merge, approve, comment on or close a pull request, or create repositories.
+- Change anything outside `projects/<slug>/` (or, for options, outside that one `data/options/` file), push to `main`, open or comment on issues, merge, approve, comment on or close a pull request, or create repositories.
 - Copy an existing product, its name or its look. Invent reviews, clients, savings or results.
 - Claim something works without running it. Write only test results you really saw.
 - Collect data from websites. The tools work only on what the user types or uploads.

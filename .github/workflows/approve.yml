@@ -21,3 +21,19 @@ jobs:
           OWNER: ${{ github.repository_owner }}
           NUM: ${{ github.event.issue.number }}
           COMMENT: ${{ github.event.comment.body }}
+  choose:
+    # the owner's answer to an options email (an issue, not a pull request)
+    if: ${{ !github.event.issue.pull_request && github.event.comment.user.login == github.repository_owner && contains(github.event.issue.labels.*.name, 'options') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write, issues: write }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - run: python scripts/choose.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          NUM: ${{ github.event.issue.number }}
+          COMMENT: ${{ github.event.comment.body }}

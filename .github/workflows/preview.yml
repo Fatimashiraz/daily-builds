@@ -1,7 +1,7 @@
 name: Check and preview
 on:
   push:
-    branches: ["claude/**"]
+    branches: ["claude/**", "!claude/options-**"]
 permissions:
   contents: read
 concurrency:
