@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foreign Worker EPF Check</title>
+<style>
+:root{--bg:#f6f1e7;--ink:#1d2a2a;--mute:#58655f;--line:#cfc6b3;--panel:#fffdf8;--accent:#0c5c4c;--accent-ink:#fff;--warn:#9a3b00;--warnbg:#fde9d6;--ok:#17603a}
+@media (prefers-color-scheme:dark){:root{--bg:#141b1a;--ink:#ece8dc;--mute:#a4b0a9;--line:#35433f;--panel:#1b2423;--accent:#5fc9a8;--accent-ink:#0b1412;--warn:#ffb27a;--warnbg:#3a2615;--ok:#7fdca5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font:700 1.7rem/1.2 Georgia,"Times New Roman",serif;margin:0 0 4px}
+.lead{color:var(--mute);margin:0 0 20px}
+.fict{border-left:4px solid var(--accent);padding:6px 12px;background:var(--panel);margin:0 0 20px;font-size:.92rem}
+label{display:block;font-weight:600;margin:0 0 4px}
+input[type=text],input[type=month],textarea{width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+textarea{min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem}
+.row{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.row>div{flex:1 1 150px}
+button,.filebtn{font:inherit;font-weight:600;border-radius:6px;padding:9px 16px;cursor:pointer;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+button.alt,.filebtn{background:transparent;color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 22px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#file{position:absolute;left:-9999px}
+#file:focus-visible+label.filebtn{outline:3px solid var(--ink);outline-offset:2px}
+.err{background:var(--warnbg);color:var(--warn);padding:10px 12px;border-radius:6px;font-weight:600}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;border-top:3px solid var(--ink);border-bottom:1px solid var(--line);margin:8px 0 18px}
+.big div{padding:12px 12px 12px 0}
+.big b{display:block;font:700 1.6rem/1.2 Georgia,serif;color:var(--accent)}
+.big span{color:var(--mute);font-size:.9rem}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.bad td{background:var(--warnbg)}
+.iss{color:var(--warn);font-weight:600}
+.okm{color:var(--ok);font-weight:600}
+.small{color:var(--mute);font-size:.88rem}
+@media (max-width:520px){th,td{padding:6px 4px;font-size:.8rem}th:first-child,td:first-child{display:none}td.n{white-space:normal}}
+</style>
+</head>
+<body>
+<main>
+<h1>Foreign Worker EPF Check</h1>
+<p class="lead">Paste your monthly wage list. See the EPF for each foreign worker, what is wrong with the list, the total and the due date. Nothing leaves your computer.</p>
+<p class="fict">The demo data is made up. The names and passport numbers are not real people.</p>
+
+<div class="row">
+  <div><label for="month">Wage month</label><input type="month" id="month" value="2026-11"></div>
+  <div><label for="rate">EPF rate for each side (%)</label><input type="text" id="rate" value="2" inputmode="decimal"></div>
+  <div><label for="minw">Minimum wage (RM a month)</label><input type="text" id="minw" value="1700" inputmode="decimal"></div>
+</div>
+<label for="list">Wage list (CSV with the headings name, passport, wage)</label>
+<textarea id="list" spellcheck="false" placeholder="name,passport,wage&#10;Worker A,X1234567,1500.00"></textarea>
+<div class="actions">
+  <button id="go" type="button">Check list</button>
+  <button id="demo" class="alt" type="button" data-demo>Load demo data</button>
+  <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain"><label for="file" class="filebtn">Upload CSV file</label>
+</div>
+<div id="out" aria-live="polite"></div>
+<p class="small">How it works (KWSP rule for non-Malaysian citizen employees with a passport and work pass): the employer pays 2% and the worker pays 2% (taken from the wage). Each share is rounded up to the next whole ringgit. A wage below the minimum wage is worked out on the minimum wage. Domestic workers are not covered: leave them out of the list. Pay by the 15th of the next month. Check with KWSP (EPF) before you pay. This tool only does the sums. It is not legal advice.</p>
+</main>
+<script src="logic.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){return document.getElementById(id);};
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  var DEMO = 'name,passport,wage\nWorker A (demo),X1000001,1751.00\nWorker B (demo),X1000002,"1,800.50"\nWorker C (demo),X1000003,1500.00\nWorker D (demo),,1900\nWorker E (demo),X1000005,\nWorker F (demo),X1000001,1751.00\n,X1000007,2100.00\nWorker H (demo),X1000008,RM abc';
+  function render(){
+    var r = EPF.analyse($('list').value, {month:$('month').value, rate:$('rate').value, minWage:$('minw').value});
+    var o = $('out');
+    if(!r.ok){o.innerHTML='<p class="err" role="alert">'+esc(r.error)+'</p>';return;}
+    var t=r.totals, h='';
+    h+='<div class="big"><div><b>'+esc(EPF.formatRM(t.totalSen))+'</b><span>Total to pay to EPF (employer '+esc(EPF.formatRM(t.employerSen))+' + workers '+esc(EPF.formatRM(t.employeeSen))+')</span></div>';
+    h+='<div><b>'+esc(EPF.formatDate(r.due))+'</b><span>Pay by (15th of next month)</span></div>';
+    h+='<div><b>'+t.counted+' of '+t.workers+'</b><span>workers counted, '+t.flagged+' with a note</span></div></div>';
+    h+='<div class="tw"><table><thead><tr><th>Line</th><th>Name and check</th><th>Passport</th><th class="n">Wage</th><th class="n">Employer</th><th class="n">Worker</th></tr></thead><tbody>';
+    r.rows.forEach(function(x){
+      h+='<tr'+(x.issues.length?' class="bad"':'')+'><td>'+x.line+'</td><td>'+esc(x.name||'-')+'<br>'+(x.issues.length?'<span class="iss">'+x.issues.map(esc).join('; ')+'</span>':'<span class="okm">OK</span>')+'</td><td>'+esc(x.passport||'-')+'</td>';
+      h+='<td class="n">'+(x.wageSen==null?'-':esc(EPF.formatRM(x.wageSen)))+'</td>';
+      h+=x.counted?'<td class="n">'+esc(EPF.formatRM(x.employerSen))+'</td><td class="n">'+esc(EPF.formatRM(x.employeeSen))+'</td>':'<td class="n" colspan="2">not counted</td>';
+      h+='</tr>';
+    });
+    h+='</tbody></table></div>';
+    o.innerHTML=h;
+  }
+  $('go').addEventListener('click',render);
+  $('demo').addEventListener('click',function(){$('list').value=DEMO;$('month').value='2026-11';$('rate').value='2';$('minw').value='1700';render();});
+  $('file').addEventListener('change',function(e){
+    var f=e.target.files[0]; if(!f) return;
+    if(f.size>2000000){$('out').innerHTML='<p class="err" role="alert">The file is too big. Use a CSV under 2 MB.</p>';return;}
+    var rd=new FileReader();
+    rd.onload=function(){$('list').value=String(rd.result);render();};
+    rd.onerror=function(){$('out').innerHTML='<p class="err" role="alert">The file could not be read.</p>';};
+    rd.readAsText(f);
+  });
+})();
+</script>
+</body>
+</html>
