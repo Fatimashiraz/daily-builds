@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimum Wage Check</title>
+<style>
+:root{--bg:#eef2f6;--ink:#14202e;--mute:#546274;--line:#c5cfdb;--panel:#fff;--accent:#1b4d8a;--accent-ink:#fff;--warn:#a1330b;--warnbg:#fde8df;--ok:#17603a}
+@media (prefers-color-scheme:dark){:root{--bg:#10161e;--ink:#e6ecf3;--mute:#9fb0c3;--line:#2f3b4a;--panel:#18212c;--accent:#7db4f0;--accent-ink:#0c1520;--warn:#ffb08f;--warnbg:#3b2318;--ok:#7fdca5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:820px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.6rem;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+.lead{color:var(--mute);margin:0 0 18px}
+.fict{border-left:4px solid var(--accent);padding:6px 12px;background:var(--panel);margin:0 0 18px;font-size:.92rem}
+label{display:block;font-weight:600;margin:0 0 4px}
+input[type=text],textarea{width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+.min{max-width:260px;margin-bottom:14px}
+textarea{min-height:150px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem}
+button,.filebtn{font:inherit;font-weight:600;border-radius:4px;padding:9px 16px;cursor:pointer;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink)}
+button.alt,.filebtn{background:transparent;color:var(--accent)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 22px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#file{position:absolute;left:-9999px}
+#file:focus-visible+label.filebtn{outline:3px solid var(--ink);outline-offset:2px}
+.err{background:var(--warnbg);color:var(--warn);padding:10px 12px;border-radius:4px;font-weight:600}
+.sum{display:flex;flex-wrap:wrap;gap:0;border:2px solid var(--ink);margin:6px 0 18px;background:var(--panel)}
+.sum div{flex:1 1 170px;padding:12px 14px;border-right:1px solid var(--line)}
+.sum b{display:block;font-size:1.5rem;line-height:1.2;color:var(--accent)}
+.sum .w b{color:var(--warn)}
+.sum span{color:var(--mute);font-size:.88rem}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem;background:var(--panel)}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+td.n,th.n{text-align:right}
+tr.bad td{background:var(--warnbg)}
+.iss{color:var(--warn);font-weight:600}
+.okm{color:var(--ok);font-weight:600}
+.small{color:var(--mute);font-size:.88rem}
+@media (max-width:520px){th,td{padding:6px 4px;font-size:.82rem}th:first-child,td:first-child{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Minimum Wage Check</h1>
+<p class="lead">Paste your staff list with monthly basic pay. See who is below the minimum wage you type in, and how much more each person needs. Nothing leaves your computer.</p>
+<p class="fict">The demo data is made up. The names are not real people, and the minimum wage in the demo is only an example.</p>
+<div class="min"><label for="minw">Minimum wage to check (RM a month)</label><input type="text" id="minw" inputmode="decimal" placeholder="Type the amount"></div>
+<label for="list">Staff list (CSV with the headings name, pay)</label>
+<textarea id="list" spellcheck="false" placeholder="name,pay&#10;Staff A,1500.00"></textarea>
+<div class="actions">
+  <button id="go" type="button">Check list</button>
+  <button id="demo" class="alt" type="button" data-demo>Load demo data</button>
+  <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain"><label for="file" class="filebtn">Upload CSV file</label>
+</div>
+<div id="out" aria-live="polite"></div>
+<p class="small">How it works: each person's monthly basic pay is compared with the minimum wage you type. If the pay is lower, the difference is shown. The tool does not know the current legal minimum wage or which staff it covers: check the amount and the rules on the Ministry of Human Resources (KESUMA) website. Lines with a missing or invalid pay, or the same name and pay twice, are flagged and not counted. This tool only does the sums. It is not legal advice.</p>
+</main>
+<script src="logic.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){return document.getElementById(id);};
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  var DEMO = 'name,pay\nStaff A (demo),1500.00\nStaff B (demo),"1,700.00"\nStaff C (demo),2100.00\nStaff D (demo),1650.50\nStaff E (demo),\nStaff F (demo),RM abc\nStaff A (demo),1500.00\n,1600';
+  function render(){
+    var r = MW.analyse($('list').value, {minWage:$('minw').value});
+    var o = $('out');
+    if(!r.ok){o.innerHTML='<p class="err" role="alert">'+esc(r.error)+'</p>';return;}
+    var t=r.totals, h='';
+    h+='<div class="sum"><div class="w"><b>'+t.below+' of '+t.counted+'</b><span>staff below '+esc(MW.formatRM(r.minSen))+'</span></div>';
+    h+='<div class="w"><b>'+esc(MW.formatRM(t.shortfallSen))+'</b><span>total more needed each month</span></div>';
+    h+='<div><b>'+t.flagged+'</b><span>lines with a note</span></div></div>';
+    h+='<div class="tw"><table><thead><tr><th>Line</th><th>Name and check</th><th class="n">Pay</th><th class="n">Needs</th></tr></thead><tbody>';
+    r.rows.forEach(function(x){
+      var bad = x.below || x.issues.length;
+      var note = x.issues.length ? '<span class="iss">'+x.issues.map(esc).join('; ')+'</span>' : (x.below ? '<span class="iss">Below minimum wage</span>' : '<span class="okm">OK</span>');
+      h+='<tr'+(bad?' class="bad"':'')+'><td>'+x.line+'</td><td>'+esc(x.name||'-')+'<br>'+note+'</td>';
+      h+='<td class="n">'+(x.paySen==null?'-':esc(MW.formatRM(x.paySen)))+'</td>';
+      h+='<td class="n">'+(x.counted?(x.below?esc(MW.formatRM(x.shortfallSen)):'-'):'not counted')+'</td></tr>';
+    });
+    h+='</tbody></table></div>';
+    o.innerHTML=h;
+  }
+  $('go').addEventListener('click',render);
+  $('demo').addEventListener('click',function(){$('list').value=DEMO;$('minw').value='1700';render();});
+  $('file').addEventListener('change',function(e){
+    var f=e.target.files[0]; if(!f) return;
+    if(f.size>2000000){$('out').innerHTML='<p class="err" role="alert">The file is too big. Use a CSV under 2 MB.</p>';return;}
+    var rd=new FileReader();
+    rd.onload=function(){$('list').value=String(rd.result);render();};
+    rd.onerror=function(){$('out').innerHTML='<p class="err" role="alert">The file could not be read.</p>';};
+    rd.readAsText(f);
+  });
+})();
+</script>
+</body>
+</html>
