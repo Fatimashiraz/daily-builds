@@ -1,0 +1,32 @@
+{
+ "date": "2026-12-08",
+ "options": [
+  {
+   "slug": "vacancy-notice-tracker",
+   "skill": "Workflow automation",
+   "title": "Job vacancy notice tracker",
+   "who": "Owners of kedai, workshops and clinics who hire staff during the year",
+   "idea": "Add each job vacancy with the date you plan to hire and the date it was filled. The tool shows the notice date to send before hiring and the date to send after the post is filled, using the number of days you type in.",
+   "why": "A PERKESO job vacancy reporting rule is reported to start on 2 January 2027, with a notice before hiring and another within seven days after the post is filled, though reports differ on whether small businesses get a softer start.",
+   "sources": ["https://www.ajobthing.com/resources/blog/perkeso-job-vacancy-reporting-new-rules-deadlines-fines-under-section-f", "https://www.thevibes.com/articles/business/116881/socso-signals-cooperative-approach-smes-given-time-to-adapt-to-job-vacancy-reporting-rule"]
+  },
+  {
+   "slug": "rental-sst-check",
+   "skill": "Excel and spreadsheets",
+   "title": "Rental income and service tax check",
+   "who": "Small landlords and property agents who rent out shops, offices or rooms",
+   "idea": "Type the monthly rent for each unit, the threshold from the official notice and the rate you choose. The tool adds up the year, shows how close you are to the threshold and what the tax would be at that rate. It gives numbers only, not tax advice.",
+   "why": "The service tax rate on rental and leasing was lowered from 8% to 6% from 1 January 2026, and the registration threshold for these services is reported to have changed.",
+   "sources": ["https://kpmg.com/us/en/taxnewsflash/news/2026/03/tnf-malaysia-6-percent-service-tax-rate-for-rental-or-leasing-services.html", "https://www.bdo.global/en-gb/insights/tax/indirect-tax/malaysia-changes-made-to-sales-and-service-tax"]
+  },
+  {
+   "slug": "holiday-work-pay",
+   "skill": "Payroll check (JavaScript, runs in the browser)",
+   "title": "Public holiday work pay calculator",
+   "who": "Owners of cafes, kedai and clinics that stay open over Chinese New Year",
+   "idea": "Enter each worker's monthly pay, the hours worked on a public holiday and the multiplier you want to apply. The tool shows the pay for each person and the total for the holiday.",
+   "why": "Chinese New Year 2027 is on 6 and 7 February, and the 7th falls on a Sunday, so owners need to plan holiday pay and substitute days.",
+   "sources": ["https://www.humanresourcesonline.net/malaysia-s-2027-public-holidays-full-list-of-federal-and-state-holidays", "https://www.ajobthing.com/blog/public-holidays-under-malaysian-law"]
+  }
+ ]
+}
