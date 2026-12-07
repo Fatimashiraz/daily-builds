@@ -49,9 +49,11 @@
     return bp > 0 && bp <= 10000 ? bp : null;
   }
 
-  // Contribution in sen, rounded to the nearest sen (half up), integer maths only.
-  function contributionSen(wageSen, bp) {
-    return Math.floor((wageSen * bp + 5000) / 10000);
+  // One share (employer or employee) in sen: wage x rate, and any cents are rounded UP to the next whole ringgit
+  // (KWSP rule for non-Malaysian citizen employees). Integer maths only: wageSen * bp is the share in 1/10000 sen.
+  function shareSen(wageSen, bp) {
+    var x = wageSen * bp;
+    return Math.ceil(x / 1000000) * 100;
   }
 
   // Wage month "YYYY-MM" -> due date YYYY-MM-DD: the 15th of the next month. Wrong month -> null.
@@ -85,12 +87,15 @@
     return -1;
   }
 
-  // text: CSV with a header row (name, passport, wage). opts: {month:'YYYY-MM', rate:'2'}
+  // text: CSV with a header row (name, passport, wage).
+  // opts: {month:'YYYY-MM', rate:'2' (each side), minWage:'1700'}
   function analyse(text, opts) {
     opts = opts || {};
     var out = { ok: false, error: '', rows: [], totals: null, due: null };
     var bp = parseRateToBp(opts.rate);
     if (bp === null) { out.error = 'The EPF rate must be a number above 0, for example 2.'; return out; }
+    var minWage = parseAmountToSen(opts.minWage == null ? '1700' : opts.minWage);
+    if (minWage === null) { out.error = 'The minimum wage must be an amount, for example 1700.'; return out; }
     var due = dueDate(opts.month);
     if (!due) { out.error = 'Choose the wage month, for example 2026-11.'; return out; }
     var data = parseCSV(text);
@@ -103,36 +108,46 @@
       out.error = 'The first row must have the headings name, passport and wage.';
       return out;
     }
-    var seen = {}, rows = [], counted = 0, total = 0, wageTotal = 0, flagged = 0, i;
+    var seen = {}, rows = [], counted = 0, flagged = 0, i;
+    var tEr = 0, tEe = 0, wageTotal = 0;
     for (i = 1; i < data.length; i++) {
       var r = data[i];
       var name = String(r[cName] == null ? '' : r[cName]).trim();
       var id = String(r[cId] == null ? '' : r[cId]).trim();
       var rawWage = String(r[cWage] == null ? '' : r[cWage]).trim();
       var wage = rawWage === '' ? null : parseAmountToSen(rawWage);
-      var issues = [], counts = true;
+      var issues = [], counts = true, base = null;
       if (!name) issues.push('Name is missing');
       if (!id) issues.push('Passport number is missing');
       if (rawWage === '') { issues.push('Wage is missing'); counts = false; }
       else if (wage === null) { issues.push('Wage is not a valid amount'); counts = false; }
-      else if (wage === 0) { issues.push('Wage is zero'); }
+      else if (wage === 0) { issues.push('Wage is zero: check if this worker was paid'); counts = false; }
       if (id) {
         var k = normId(id);
         if (seen[k]) { issues.push('Same passport number as line ' + seen[k] + ' (not counted again)'); counts = false; }
         else { seen[k] = i + 1; }
       }
-      var epf = counts && wage !== null ? contributionSen(wage, bp) : 0;
-      if (counts && wage !== null) { counted++; total += epf; wageTotal += wage; }
+      if (counts) {
+        base = wage;
+        if (wage < minWage) {
+          base = minWage;
+          issues.push('Wage is below the minimum wage of ' + formatRM(minWage) + ': EPF is worked out on ' + formatRM(minWage));
+        }
+      }
+      var er = counts ? shareSen(base, bp) : 0, ee = counts ? shareSen(base, bp) : 0;
+      if (counts) { counted++; tEr += er; tEe += ee; wageTotal += wage; }
       if (issues.length) flagged++;
-      rows.push({ line: i + 1, name: name, passport: id, wageSen: wage, epfSen: epf, counted: counts && wage !== null, issues: issues });
+      rows.push({ line: i + 1, name: name, passport: id, wageSen: wage, baseSen: base, employerSen: er, employeeSen: ee,
+        totalSen: er + ee, counted: counts, issues: issues });
     }
     if (!rows.length) { out.error = 'The list has headings but no workers.'; return out; }
-    out.ok = true; out.rows = rows; out.due = due; out.bp = bp;
-    out.totals = { workers: rows.length, counted: counted, flagged: flagged, wageSen: wageTotal, epfSen: total };
+    out.ok = true; out.rows = rows; out.due = due; out.bp = bp; out.minWageSen = minWage;
+    out.totals = { workers: rows.length, counted: counted, flagged: flagged, wageSen: wageTotal,
+      employerSen: tEr, employeeSen: tEe, totalSen: tEr + tEe };
     return out;
   }
 
   var api = { parseCSV: parseCSV, parseAmountToSen: parseAmountToSen, parseRateToBp: parseRateToBp,
-    contributionSen: contributionSen, dueDate: dueDate, formatDate: formatDate, formatRM: formatRM, analyse: analyse };
+    shareSen: shareSen, dueDate: dueDate, formatDate: formatDate, formatRM: formatRM, analyse: analyse };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.EPF = api;
 })(typeof self !== 'undefined' ? self : this);

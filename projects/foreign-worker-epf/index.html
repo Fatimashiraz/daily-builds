@@ -49,7 +49,8 @@ tr.bad td{background:var(--warnbg)}
 
 <div class="row">
   <div><label for="month">Wage month</label><input type="month" id="month" value="2026-11"></div>
-  <div><label for="rate">EPF rate (%)</label><input type="text" id="rate" value="2" inputmode="decimal"></div>
+  <div><label for="rate">EPF rate for each side (%)</label><input type="text" id="rate" value="2" inputmode="decimal"></div>
+  <div><label for="minw">Minimum wage (RM a month)</label><input type="text" id="minw" value="1700" inputmode="decimal"></div>
 </div>
 <label for="list">Wage list (CSV with the headings name, passport, wage)</label>
 <textarea id="list" spellcheck="false" placeholder="name,passport,wage&#10;Worker A,X1234567,1500.00"></textarea>
@@ -59,7 +60,7 @@ tr.bad td{background:var(--warnbg)}
   <input type="file" id="file" accept=".csv,.txt,text/csv,text/plain"><label for="file" class="filebtn">Upload CSV file</label>
 </div>
 <div id="out" aria-live="polite"></div>
-<p class="small">This tool only does the sum. Check the rate, who must contribute and the due date with KWSP (EPF) before you pay. It is not tax or legal advice.</p>
+<p class="small">How it works (KWSP rule for non-Malaysian citizen employees with a passport and work pass): the employer pays 2% and the worker pays 2% (taken from the wage). Each share is rounded up to the next whole ringgit. A wage below the minimum wage is worked out on the minimum wage. Domestic workers are not covered: leave them out of the list. Pay by the 15th of the next month. Check with KWSP (EPF) before you pay. This tool only does the sums. It is not legal advice.</p>
 </main>
 <script src="logic.js"></script>
 <script>
@@ -67,26 +68,27 @@ tr.bad td{background:var(--warnbg)}
   'use strict';
   var $ = function(id){return document.getElementById(id);};
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  var DEMO = 'name,passport,wage\nWorker A (demo),X1000001,1500.00\nWorker B (demo),X1000002,"1,800.50"\nWorker C (demo),X1000003,1234.56\nWorker D (demo),,1600\nWorker E (demo),X1000005,\nWorker F (demo),X1000001,1500.00\n,X1000007,1450.00\nWorker H (demo),X1000008,RM abc';
+  var DEMO = 'name,passport,wage\nWorker A (demo),X1000001,1751.00\nWorker B (demo),X1000002,"1,800.50"\nWorker C (demo),X1000003,1500.00\nWorker D (demo),,1900\nWorker E (demo),X1000005,\nWorker F (demo),X1000001,1751.00\n,X1000007,2100.00\nWorker H (demo),X1000008,RM abc';
   function render(){
-    var r = EPF.analyse($('list').value, {month:$('month').value, rate:$('rate').value});
+    var r = EPF.analyse($('list').value, {month:$('month').value, rate:$('rate').value, minWage:$('minw').value});
     var o = $('out');
     if(!r.ok){o.innerHTML='<p class="err" role="alert">'+esc(r.error)+'</p>';return;}
     var t=r.totals, h='';
-    h+='<div class="big"><div><b>'+esc(EPF.formatRM(t.epfSen))+'</b><span>EPF to pay at '+(r.bp/100)+'%</span></div>';
-    h+='<div><b>'+esc(EPF.formatDate(r.due))+'</b><span>Due date (15th of next month)</span></div>';
-    h+='<div><b>'+t.counted+' of '+t.workers+'</b><span>workers counted, '+t.flagged+' with a problem</span></div></div>';
-    h+='<div class="tw"><table><thead><tr><th>Line</th><th>Name and check</th><th>Passport</th><th class="n">Wage</th><th class="n">EPF</th></tr></thead><tbody>';
+    h+='<div class="big"><div><b>'+esc(EPF.formatRM(t.totalSen))+'</b><span>Total to pay to EPF (employer '+esc(EPF.formatRM(t.employerSen))+' + workers '+esc(EPF.formatRM(t.employeeSen))+')</span></div>';
+    h+='<div><b>'+esc(EPF.formatDate(r.due))+'</b><span>Pay by (15th of next month)</span></div>';
+    h+='<div><b>'+t.counted+' of '+t.workers+'</b><span>workers counted, '+t.flagged+' with a note</span></div></div>';
+    h+='<div class="tw"><table><thead><tr><th>Line</th><th>Name and check</th><th>Passport</th><th class="n">Wage</th><th class="n">Employer</th><th class="n">Worker</th></tr></thead><tbody>';
     r.rows.forEach(function(x){
       h+='<tr'+(x.issues.length?' class="bad"':'')+'><td>'+x.line+'</td><td>'+esc(x.name||'-')+'<br>'+(x.issues.length?'<span class="iss">'+x.issues.map(esc).join('; ')+'</span>':'<span class="okm">OK</span>')+'</td><td>'+esc(x.passport||'-')+'</td>';
-      h+='<td class="n">'+(x.wageSen==null?'-':esc(EPF.formatRM(x.wageSen)))+'</td><td class="n">'+(x.counted?esc(EPF.formatRM(x.epfSen)):'not counted')+'</td>';
+      h+='<td class="n">'+(x.wageSen==null?'-':esc(EPF.formatRM(x.wageSen)))+'</td>';
+      h+=x.counted?'<td class="n">'+esc(EPF.formatRM(x.employerSen))+'</td><td class="n">'+esc(EPF.formatRM(x.employeeSen))+'</td>':'<td class="n" colspan="2">not counted</td>';
       h+='</tr>';
     });
     h+='</tbody></table></div>';
     o.innerHTML=h;
   }
   $('go').addEventListener('click',render);
-  $('demo').addEventListener('click',function(){$('list').value=DEMO;$('month').value='2026-11';$('rate').value='2';render();});
+  $('demo').addEventListener('click',function(){$('list').value=DEMO;$('month').value='2026-11';$('rate').value='2';$('minw').value='1700';render();});
   $('file').addEventListener('change',function(e){
     var f=e.target.files[0]; if(!f) return;
     if(f.size>2000000){$('out').innerHTML='<p class="err" role="alert">The file is too big. Use a CSV under 2 MB.</p>';return;}
