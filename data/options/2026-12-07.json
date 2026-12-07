@@ -1,0 +1,32 @@
+{
+ "date": "2026-12-07",
+ "options": [
+  {
+   "slug": "minimum-wage-check",
+   "skill": "Payroll check (JavaScript, runs in the browser)",
+   "title": "Minimum wage check for the staff list",
+   "who": "Owners of kedai, cafes and tuition centres with a few staff",
+   "idea": "Paste the staff list with monthly basic pay. The tool flags anyone below the minimum wage you type in and shows how much more each person needs to reach it, with a total.",
+   "why": "The RM1,700 minimum wage order now applies to all employers, including those with fewer than five staff who had extra time.",
+   "sources": ["https://www.malaysiakini.com/news/749765", "https://www.bernama.com/en/news.php?id=2388340"]
+  },
+  {
+   "slug": "einvoice-threshold-tracker",
+   "skill": "Dashboards",
+   "title": "E-invoice sales threshold tracker",
+   "who": "Small shops and service businesses unsure if e-invoicing applies to them yet",
+   "idea": "Type or paste monthly sales for the year. The tool shows the running total against the threshold you type in, and the month you would cross it.",
+   "why": "News reports say the e-invoicing start for smaller businesses was postponed and the exemption widened, so owners need to watch their yearly sales.",
+   "sources": ["https://thesun.my/business/smes-msmes/e-invoicing-fourth-phase-sme-compliance-relief/", "https://newswav.com/article/200-000-smes-to-benefit-from-expanded-e-invoicing-exemption-starting-2026-A2512_ZxsBah"]
+  },
+  {
+   "slug": "commission-change-impact",
+   "skill": "E-commerce",
+   "title": "Marketplace commission change impact",
+   "who": "Shopee and Lazada sellers with a few product categories",
+   "idea": "Enter last month's sales by category and the old and new commission rates from your Seller Centre. The tool shows the extra fee per category and the price rise needed to keep the same profit.",
+   "why": "Lazada Malaysia changed commission rates for Marketplace and LazMall sellers from 14 August 2026, and Shopee announced fee changes in 2026.",
+   "sources": ["https://www.bigseller.pro/blog/articleDetails/4828/lazada-commission-rates-2026.htm", "https://www.businesstoday.com.my/2026/07/20/shopee-malaysia-offers-slew-of-initiatives-including-fee-waiver-lower-commission-to-support-sellers/"]
+  }
+ ]
+}
