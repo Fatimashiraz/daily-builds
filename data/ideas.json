@@ -2,6 +2,12 @@
  "note": "Built in this order. Each idea is a browser tool for small businesses in Malaysia. The owner can reorder or add ideas.",
  "ideas": [
   {
+   "slug": "minimum-wage-check",
+   "skill": "Payroll check (JavaScript, runs in the browser)",
+   "idea": "Paste the staff list with monthly basic pay. The tool flags anyone below the minimum wage you type in and shows how much more each person needs to reach it, with a total.",
+   "chosen": "2026-12-08"
+  },
+  {
    "slug": "foreign-worker-epf",
    "skill": "Payroll check (JavaScript, runs in the browser)",
    "idea": "Paste or upload the monthly wage list. The tool works out the 2% EPF for each foreign worker on a work pass, flags missing details, and shows the total to pay and the due date.",
